@@ -1,0 +1,73 @@
+{
+  "name": "claude-commit",
+  "displayName": "Claude Commit Message Generator",
+  "description": "Generate Git commit messages using Claude Code CLI",
+  "version": "1.0.0",
+  "publisher": "local",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YOUR_USERNAME/claude-commit.git"
+  },
+  "enabledApiProposals": [
+    "contribSourceControlInputBoxMenu"
+  ],
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "SCM Providers",
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "claudeCommit.generate",
+        "title": "Generate Commit Message with Claude",
+        "icon": "$(sparkle)",
+        "category": "Git"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "claudeCommit.generate",
+          "when": "scmProvider == git"
+        }
+      ],
+      "scm/title": [
+        {
+          "command": "claudeCommit.generate",
+          "group": "navigation",
+          "when": "scmProvider == git"
+        }
+      ],
+      "scm/inputBox": [
+        {
+          "command": "claudeCommit.generate",
+          "group": "navigation",
+          "when": "scmProvider == git"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "claudeCommit.generate",
+        "key": "ctrl+shift+m",
+        "mac": "cmd+shift+m",
+        "when": "scmProvider == git && !terminalFocus"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "echo 'Ready to package'",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "@types/node": "^18.0.0"
+  }
+}

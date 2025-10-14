@@ -1,0 +1,21 @@
+# Node modules
+node_modules/
+
+# VS Code extension build output
+*.vsix
+
+# VS Code directories
+.vscode/
+.vscode-test/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Temporary files
+*.tmp
+*.temp
