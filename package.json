@@ -8,9 +8,6 @@
     "type": "git",
     "url": "https://github.com/YOUR_USERNAME/claude-commit.git"
   },
-  "enabledApiProposals": [
-    "contribSourceControlInputBoxMenu"
-  ],
   "engines": {
     "vscode": "^1.85.0"
   },
@@ -39,13 +36,6 @@
         }
       ],
       "scm/title": [
-        {
-          "command": "claudeCommit.generate",
-          "group": "navigation",
-          "when": "scmProvider == git"
-        }
-      ],
-      "scm/inputBox": [
         {
           "command": "claudeCommit.generate",
           "group": "navigation",

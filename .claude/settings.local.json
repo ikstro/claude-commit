@@ -3,7 +3,20 @@
     "allow": [
       "Bash(where claude)",
       "Bash(Test-Path .vscode)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(gh repo create:*)",
+      "Bash(where vsce)",
+      "Bash(npm install)",
+      "Bash(npm install:*)",
+      "Bash(npx vsce:*)",
+      "Bash(Test-Path claude-commit-1.0.0.vsix)",
+      "Bash(dir:*)",
+      "WebSearch",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:www.eliostruyf.com)",
+      "WebFetch(domain:code.visualstudio.com)",
+      "Bash(node -c:*)"
     ],
     "deny": [],
     "ask": []

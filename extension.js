@@ -29,21 +29,44 @@ function activate(context) {
 
       const repo = git.repositories[0];
 
-      // Show progress
+      // Show progress in Source Control panel
       await vscode.window.withProgress({
-        location: vscode.ProgressLocation.Notification,
+        location: vscode.ProgressLocation.SourceControl,
         title: "Generating commit message with Claude...",
         cancellable: false
       }, async (progress) => {
 
-        // Get staged diff
-        progress.report({ message: "Analyzing staged changes..." });
-        const diff = await runCommand('git diff --cached', repo.rootUri.fsPath);
+        // Try to get changes in priority order: staged -> unstaged -> all
+        progress.report({ message: "Looking for changes..." });
+
+        let diff = await runCommand('git diff --cached', repo.rootUri.fsPath);
+        let changeType = 'staged';
 
         if (!diff.trim()) {
-          vscode.window.showInformationMessage('No staged changes found. Stage some files first.');
+          // No staged changes, try unstaged
+          progress.report({ message: "No staged changes, checking unstaged..." });
+          diff = await runCommand('git diff', repo.rootUri.fsPath);
+          changeType = 'unstaged';
+        }
+
+        if (!diff.trim()) {
+          // No unstaged changes, try all changes including untracked
+          progress.report({ message: "Checking all changes..." });
+          diff = await runCommand('git diff HEAD', repo.rootUri.fsPath);
+          changeType = 'all';
+        }
+
+        if (!diff.trim()) {
+          vscode.window.showInformationMessage('No changes found in repository.');
           return;
         }
+
+        // Show what we're analyzing
+        const changeTypeMessage = changeType === 'staged' ? 'staged changes' :
+                                  changeType === 'unstaged' ? 'unstaged changes' :
+                                  'all changes';
+        progress.report({ message: `Analyzing ${changeTypeMessage}...` });
+        vscode.window.showInformationMessage(`Generating message using ${changeTypeMessage}`);
 
         // Generate commit message with Claude
         progress.report({ message: "Asking Claude..." });
@@ -87,13 +110,24 @@ async function runCommand(command, cwd) {
  * Generate commit message using Claude CLI
  */
 async function generateWithClaude(diff) {
-  const prompt = `Generate a concise Conventional Commit message (max 70 chars, no period at end).
+  const prompt = `Generate a Conventional Commit message ONLY. Do not add any explanations, descriptions, or extra text after the bullet points.
+
+Format:
+1. First line: type(scope): brief description (max 70 chars, no period)
+2. Empty line
+3. Bullet points describing changes (start each with "- ")
 
 Use these types: feat, fix, refactor, chore, docs, test, perf, style, build, ci.
 
-Format: type(scope): description
+CRITICAL: Output ONLY the commit message. Stop after the last bullet point. Do not add "What this does:", "This commit:", explanations, or any other text.
 
-Return ONLY the commit message title, nothing else.
+Example:
+feat(auth): add user authentication system
+
+- Implement JWT token validation
+- Add login and registration endpoints
+- Create user session management
+- Update database schema for user credentials
 
 Based on this git diff:
 
@@ -120,20 +154,60 @@ ${diff}`;
     // Clean up the response
     let message = stdout.trim();
 
-    // Remove quotes if present
+    // Remove quotes if present at start and end
     message = message.replace(/^["']|["']$/g, '');
 
-    // Remove any markdown formatting
-    message = message.replace(/^```.*\n?|\n?```$/g, '');
+    // Remove any markdown code block formatting
+    message = message.replace(/^```[a-z]*\n?|\n?```$/g, '');
+
+    // Remove single backticks at start/end but preserve multi-line structure
     message = message.replace(/^`|`$/g, '');
 
-    // Ensure no period at the end
-    message = message.replace(/\.+$/, '');
+    // Split into lines to handle first line differently
+    const lines = message.split('\n');
 
-    // Limit to 70 characters
-    if (message.length > 70) {
-      message = message.substring(0, 70).trim();
+    // Remove trailing period only from the first line (title)
+    if (lines.length > 0) {
+      lines[0] = lines[0].replace(/\.+$/, '');
     }
+
+    // Remove content after the last bullet point if Claude added extra text
+    const cleanedLines = [];
+    let lastBulletIndex = -1;
+
+    for (let i = 0; i < lines.length; i++) {
+      const trimmedLine = lines[i].trim();
+
+      if (trimmedLine.startsWith('- ')) {
+        // This is a bullet point
+        lastBulletIndex = i;
+        cleanedLines.push(lines[i]);
+      } else if (lastBulletIndex === -1) {
+        // Before any bullets (title section)
+        cleanedLines.push(lines[i]);
+      } else {
+        // After bullets - check if it's empty line or explanation
+        if (!trimmedLine) {
+          // Empty line after bullets, keep it
+          cleanedLines.push(lines[i]);
+        } else if (trimmedLine.startsWith('**') ||
+                   trimmedLine.toLowerCase().includes('what this') ||
+                   trimmedLine.toLowerCase().includes('this commit')) {
+          // Explanation text detected, stop here
+          break;
+        } else {
+          // Might be continuation, keep it
+          cleanedLines.push(lines[i]);
+        }
+      }
+    }
+
+    // Trim trailing empty lines
+    while (cleanedLines.length > 0 && !cleanedLines[cleanedLines.length - 1].trim()) {
+      cleanedLines.pop();
+    }
+
+    message = cleanedLines.join('\n');
 
     return message;
 
