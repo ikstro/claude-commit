@@ -3,10 +3,12 @@
   "displayName": "Claude Commit Message Generator",
   "description": "Generate Git commit messages using Claude Code CLI",
   "version": "1.0.0",
-  "publisher": "local",
+  "publisher": "ikstro",
+  "author": "ikstro",
+  "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/YOUR_USERNAME/claude-commit.git"
+    "url": "https://github.com/ikstro/claude-commit.git"
   },
   "engines": {
     "vscode": "^1.85.0"
@@ -50,7 +52,30 @@
         "mac": "cmd+shift+m",
         "when": "scmProvider == git && !terminalFocus"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "Claude Commit",
+      "properties": {
+        "claudeCommit.model": {
+          "type": "string",
+          "enum": ["haiku", "sonnet", "opus", "default"],
+          "default": "haiku",
+          "enumDescriptions": [
+            "Fastest, recommended for commit messages",
+            "Slower, slightly better wording on complex diffs",
+            "Slowest and most expensive",
+            "Use the model configured in Claude CLI"
+          ],
+          "description": "Claude model used to generate commit messages."
+        },
+        "claudeCommit.maxDiffChars": {
+          "type": "number",
+          "default": 40000,
+          "minimum": 1000,
+          "description": "Maximum diff size (in characters) sent to Claude. Larger diffs are truncated and prefixed with a full file summary (git diff --stat)."
+        }
+      }
+    }
   },
   "scripts": {
     "vscode:prepublish": "echo 'Ready to package'",

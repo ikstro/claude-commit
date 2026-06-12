@@ -4,11 +4,13 @@ Generate Git commit messages using Claude Code CLI directly from VS Code's Sourc
 
 ## Features
 
-- ✨ **One-click generation**: Button in Source Control input box
+- ✨ **One-click generation**: Button in the Source Control title bar
 - 🤖 **Uses Claude Code CLI**: No API keys needed, uses your existing Claude subscription
-- 📝 **Conventional Commits**: Follows best practices (feat, fix, refactor, etc.)
-- ⚡ **Fast**: Analyzes staged changes and generates appropriate messages
-- 🪟 **Windows compatible**: Properly handles PowerShell and Windows paths
+- 📝 **Conventional Commits**: Title + bullet points (feat, fix, refactor, etc.)
+- ⚡ **Fast**: Haiku model by default, Claude CLI runs in a stripped-down mode (no MCP servers, no tools)
+- 🔍 **Smart change detection**: Staged changes → unstaged → all changes → new files
+- 🛑 **Cancellable**: Stop generation from the progress notification
+- 🪟 **Windows friendly**: Direct process spawning, UTF-8 safe (Cyrillic and other non-ASCII text survives)
 
 ## Requirements
 
@@ -56,14 +58,17 @@ There are three ways to generate a commit message:
 
 ## How It Works
 
-1. Extracts `git diff --cached` for staged changes
-2. Sends diff to Claude Code CLI with a specialized prompt
-3. Claude analyzes changes and generates a Conventional Commit message
-4. Message appears in the Source Control input box
+1. Finds changes in priority order: staged → unstaged → all vs HEAD → untracked files
+2. Truncates oversized diffs, prefixing them with a `git diff --stat` summary
+3. Sends the diff to Claude Code CLI (prompt via stdin, MCP servers and tools disabled for fast startup)
+4. Cleans the response and puts it into the Source Control input box
 
 ## Configuration
 
-No configuration needed! The extension automatically finds and uses your Claude Code CLI installation.
+| Setting | Default | Description |
+|---|---|---|
+| `claudeCommit.model` | `haiku` | Model for generation: `haiku` (fastest), `sonnet`, `opus`, or `default` (CLI's own model) |
+| `claudeCommit.maxDiffChars` | `40000` | Maximum diff size sent to Claude; larger diffs are truncated with a file summary |
 
 ## Troubleshooting
 
@@ -71,8 +76,8 @@ No configuration needed! The extension automatically finds and uses your Claude 
 - Ensure Claude Code is installed: `claude --version`
 - Check that `claude` is in your PATH
 
-**"No staged changes found"**
-- Stage some files first using Git panel or `git add`
+**"No changes found in repository"**
+- The repository has no modified, staged, or new files to describe
 
 **Extension not appearing**
 - Reload VS Code: `Ctrl+Shift+P` → "Developer: Reload Window"
