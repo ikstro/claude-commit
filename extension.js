@@ -23,10 +23,12 @@ function activate(context) {
         return;
       }
 
+      // Dismissible announcement (has a close X, non-blocking); the real progress
+      // is shown by the Source Control progress bar above the input box below.
+      vscode.window.showInformationMessage('Claude Commit: Generating commit message…');
+
       await vscode.window.withProgress({
-        location: vscode.ProgressLocation.Notification,
-        title: "Claude Commit",
-        cancellable: true
+        location: vscode.ProgressLocation.SourceControl
       }, async (progress, token) => {
 
         progress.report({ message: "Collecting changes..." });

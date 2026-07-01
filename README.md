@@ -1,4 +1,4 @@
-# Claude Commit Message Generator
+# Claude Commit Message Generator 
 
 Generate Git commit messages using Claude Code CLI directly from VS Code's Source Control panel.
 
