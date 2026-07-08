@@ -1,4 +1,8 @@
-# Claude Commit Message Generator 
+# Claude Commit Message Generator
+
+[![Release](https://img.shields.io/github/v/release/ikstro/claude-commit?logo=github)](https://github.com/ikstro/claude-commit/releases/latest)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
+[![VS Code](https://img.shields.io/badge/VS%20Code-%E2%89%A51.85-007acc.svg)](https://code.visualstudio.com/)
 
 Generate Git commit messages using Claude Code CLI directly from VS Code's Source Control panel.
 
@@ -22,10 +26,14 @@ Generate Git commit messages using Claude Code CLI directly from VS Code's Sourc
 
 ### Method 1: From VSIX (Recommended)
 
-1. Download the `.vsix` file
-2. Open VS Code
-3. Press `Ctrl+Shift+P` → "Extensions: Install from VSIX..."
-4. Select the downloaded `.vsix` file
+1. Download the `.vsix` from the [latest release](https://github.com/ikstro/claude-commit/releases/latest)
+2. Install it:
+
+   ```bash
+   code --install-extension claude-commit-1.0.0.vsix
+   ```
+
+   …or in VS Code: `Ctrl+Shift+P` → "Extensions: Install from VSIX..." → select the file
 
 ### Method 2: Development Mode
 
@@ -97,8 +105,9 @@ npx vsce package
 
 ## License
 
-MIT
+[MIT](./LICENSE) © [ikstro](https://github.com/ikstro)
 
 ## Credits
 
-Generated with Claude Code assistance.
+Built with Claude Code assistance.
+More tools by the author: [Chameleon](https://github.com/ikstro/chameleon) (Figma color-tokens plugin) · [Follow the Path](https://github.com/ikstro/follow-the-path) (Figma plugin) · [Wind2Ride](https://github.com/ikstro/wind2ride-app) (cycling route planner).
